@@ -10,6 +10,12 @@ Android 8 or later · 15 MB · Debug preview for isolated testing. The local Gra
 
 **Getting started** · Download the APK from the release above on a test device. Check the SHA-256 against the release notes. For message signing, use Solana Mobile's [Fake Wallet test APK](https://github.com/solana-mobile/mobile-wallet-adapter/releases/download/v2.2.1/fakewallet-v1-debug.apk) on an isolated emulator or a test device with no real wallets. Use no real credentials or funds.
 
+## On Android
+
+<img src="docs/home.png" width="24%" alt="Choose a Solana mint"> <img src="docs/market.png" width="24%" alt="Review a dated SKR snapshot"> <img src="docs/mismatch.png" width="24%" alt="Find the change at character 16"> <img src="docs/verified.png" width="24%" alt="Verify a signed test fixture">
+
+Native Compose screens captured in [Android UI tests](docs/testing.md) using Robolectric. The comparison intentionally changes character 16. The final screen verifies a signed test fixture. External wallet testing remains separate.
+
 ## Scan a signed example
 
 Open MintRelay on Android and scan this QR from another screen. On one device, copy [the card text](docs/example.txt) and paste it into MintRelay. Look for **Signature verified**. Change the last digit of the pool reserve from 9 to 8 and paste it again. The app should reject the edit.
