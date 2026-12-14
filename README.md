@@ -4,9 +4,9 @@
 
 MintRelay turns a Solana mint and its market snapshot into a wallet-signed card. Send it through Android's share sheet or let someone scan it face to face. Recipients can check the signature offline, compare the entire address against the one in their chat, and see how price and pool reserves have moved since the card was signed.
 
-**[Download MintRelay.apk](https://github.com/giwaov/mintrelay/releases/download/v1.0.0-preview.1/MintRelay.apk)** · [Release notes and checksum](https://github.com/giwaov/mintrelay/releases/tag/v1.0.0-preview.1) · [Market service](https://mintrelay-giwaov.onrender.com/health)
+**[Download MintRelay.apk](https://github.com/giwaov/mintrelay/releases/download/v1.0.0-preview.2/MintRelay.apk)** · [Release notes and checksum](https://github.com/giwaov/mintrelay/releases/tag/v1.0.0-preview.2) · [Market service](https://mintrelay-giwaov.onrender.com/health)
 
-Android 8 or later · 15 MB · Debug preview for isolated testing. The local Gradle build, three protocol tests, four proxy tests and APK v2 signature verification passed. Device installation, QR camera and wallet handoff are still pending end-to-end verification.
+Android 8 or later · 15 MB · Debug preview for isolated testing. The local Gradle build, five protocol tests, four proxy tests and APK v2 signature verification passed. Device installation, QR camera and wallet handoff are still pending end-to-end verification.
 
 **Getting started** · Download the APK from the release above on a test device. Check the SHA-256 against the release notes. For message signing, use Solana Mobile's [Fake Wallet test APK](https://github.com/solana-mobile/mobile-wallet-adapter/releases/download/v2.2.1/fakewallet-v1-debug.apk) on an isolated emulator or a test device with no real wallets. Use no real credentials or funds.
 
@@ -56,7 +56,7 @@ Use JDK 21 and Android SDK 37 with build tools 37.0.0. Set ANDROID_HOME to the S
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Windows uses `gradlew.bat`. For testing use an isolated emulator and the official [Fake Wallet v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1). Never import a real recovery phrase. The preview build has no production signing key or verified domain association. A wallet may warn that the app identity is unverified.
+Windows uses `gradlew.bat`. For testing use an isolated emulator and the official [Fake Wallet v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1). Never import a real recovery phrase. The proxy serves the certificate fingerprint for Preview 2. Local builds have a different certificate. A wallet may warn that the app identity is unverified.
 
 ## Proxy setup
 

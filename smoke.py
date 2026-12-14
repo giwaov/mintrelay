@@ -34,6 +34,7 @@ def wallet_flow():
     for i in range(18):
         rows=state()
         if not rows:continue
+        if any(t and ('could not be verified' in t or 'interrupted' in t or t.startswith('Failed:')) for t,b in rows):raise ValueError('Wallet response failed')
         # On Fake Wallet the text SIGN MESSAGE(S) is a title, not a button.
         rows.sort(key=lambda row: (row[0] or '').upper()!='AUTHORIZE')
         if any(t and t.lower()=='signature verified  /  ed25519' for t,b in rows) or any(t=='Ready to share' for t,b in rows):
