@@ -29,8 +29,15 @@ export async function quote(m,get=fetch) {
   if(a.address!==m)throw Error('Mint mismatch')
   return a
  }
- const [a,d]=await Promise.all([simple().catch(()=>null),dex().catch(()=>null)])
- if(!a&&!num(d?.price_usd))throw Error('No market')
+ let [a,d]=await Promise.all([simple().catch(()=>null),dex().catch(()=>null)])
+ if(!a&&!num(d?.price_usd)){
+  const coin=await cg('/coins/solana/contract/'+m)
+  const price=num(coin.market_data?.current_price?.usd)
+  const time=Date.parse(coin.last_updated)
+  if(coin.platforms?.solana!==m || !price || !Number.isFinite(time))throw Error('No market')
+  a={usd:price,last_updated_at:Math.floor(time/1000)}
+  d={symbol:coin.symbol}
+ }
  const symbol=String(d?.symbol||({'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3':'SKR','DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263':'BONK','So11111111111111111111111111111111111111112':'WSOL'})[m]||'SPL').replace(/[^a-z0-9.-]/gi,'').slice(0,12).toUpperCase()||'SPL'
  return {mint:m,symbol,price:String(a?.usd??d.price_usd),at:a?.last_updated_at??Math.floor(Date.now()/1000),reserve:num(d?.total_reserve_in_usd),volume:num(d?.volume_usd?.h24),source:a?'CoinGecko':'GeckoTerminal',fetched:Date.now()}
 }

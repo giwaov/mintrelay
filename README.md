@@ -1,7 +1,49 @@
 # MintRelay
 
-Native Android • Solana Mobile • CoinGecko
+**“Which SKR did you mean?”** Two screenshots can show the same ticker. One changed character in the middle of a mint can point somewhere else.
 
-Sign a Solana mint with your wallet. Check a shared address against it, character for character.
+MintRelay turns a Solana mint and its market snapshot into a wallet-signed card. Send it through Android's share sheet or let someone scan it face to face. Recipients can check the signature offline, compare the entire address against the one in their chat, and see how price and pool reserves have moved since the card was signed.
 
-Started December 14, 2026 with the official Solana Mobile Kotlin Compose Minimal template. The first CI run exercises Seeker Connect with the official Fake Wallet in an isolated Android emulator.
+**Status** · Development build. Android wallet verification pending. [Build history](https://github.com/giwaov/mintrelay/actions) · [Proxy](https://mintrelay-giwaov.onrender.com/health)
+
+## Try the one-character test
+
+1. Open **Seeker · SKR**. Read the full mainnet mint and the quote timestamp. The green seal is a visual cue derived from the address. Always compare the full address.
+2. Tap **Compare addresses** → **Try a one-letter change**. This deliberately changes one character in the middle. The highlighted comparison is local. No transaction is created.
+3. Go back and tap **Connect wallet**. Authorize an isolated test wallet. Tap **Sign mint card** and inspect the plaintext before approving the message.
+4. Share the card with another Android phone. The other person can scan the QR inside MintRelay or send the text to MintRelay via Android Share. Confirm the sender's public key independently, then pin it for future cards.
+5. Edit the mint or price in the signed text and try importing it again. The altered card is rejected. Compare an intact card against the address received in chat.
+
+## How CoinGecko API is used
+
+The price and pool depth travel with the signed mint. When the recipient opens a card, MintRelay compares an updated quote with the figures the sender signed. A previously shared price is never a promise of execution.
+
+- Android requests only `GET /v1/{base58Mint}` from the [Node service](proxy.mjs). The server validates the 32-byte address and uses the exact case-sensitive key in CoinGecko's `/simple/token_price/solana` response. It also queries GeckoTerminal's `/networks/solana/tokens/{mint}` for the matching DEX symbol, total pool reserves, 24h DEX volume and fallback DEX price. A final CoinGecko contract lookup checks the exact Solana platform address.
+- The server coalesces simultaneous lookups, caches for one minute, caps upstream requests and uses a fixed list of upstream hosts. It accepts no wallet address field, signature or card. The mint and standard HTTP metadata are visible to the proxy.
+- The app can display saved quotes during Render cold starts or upstream throttling. The three starter snapshots were captured on 14 Dec 2026. Saved data is explicitly labeled. Quote times are provider timestamps for CoinGecko or proxy retrieval times for GeckoTerminal. A dash indicates unavailable or sub-dollar totals. Zero is the missing-reserve marker on the wire.
+- [Data provided by CoinGecko](https://www.coingecko.com/) and [GeckoTerminal](https://www.geckoterminal.com/). A wallet signature authenticates the signed values as the sender's claim. CoinGecko does not sign these cards.
+
+## How Solana Mobile is used
+
+New project started 14 Dec 2026. Scaffolded via `npx solana-mobile@latest create mintrelay --template kotlin-compose-minimal --skip-git --skip-install --skip-init --pm npm` with a locally cached official template archive. Native Kotlin + Jetpack Compose. The template's Seeker Connect client uses MWA for wallet authorization, message signing and disconnect. Devnet wallet session, mainnet token data, no transaction or funds needed. Tested protocol uses Ed25519 over the exact UTF-8 body in [Relay.kt](app/src/main/java/com/giwaov/mintrelay/Relay.kt). Line endings normalize to LF. QR codes and share text carry the same payload.
+
+**Trust boundary.** A valid card can be replayed. A signer can lie about a quote or timestamp. Anyone can sign a card for any token. The signature establishes control of the signing key, never token ownership, real-world identity or safety. The pinned sender is local to this install. The built-in SKR mint is a reference, not evidence of device ownership. No Seed Vault or hardware attestation claim.
+
+## Build from source
+
+Use JDK 21 and Android SDK 37 with build tools 37.0.0. Set ANDROID_HOME to the SDK folder. Open this repository in Android Studio or run the following from the repository root.
+
+```sh
+./gradlew :app:testDebugUnitTest :app:assembleDebug
+adb install app/build/outputs/apk/debug/app-debug.apk
+```
+
+Windows uses `gradlew.bat`. For testing use an isolated emulator and the official [Fake Wallet v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1). Never import a real recovery phrase. The preview build has no production signing key or verified domain association. A wallet may warn that the app identity is unverified.
+
+## Proxy setup
+
+Node 22 or later. Run `npm test` then `npm start`. No npm dependencies. [Environment example](.env.example). Public APIs work without a key subject to upstream limits. If using a CoinGecko Demo key, set COINGECKO_DEMO_KEY only on the server. To self-host, update the HTTPS base URL in Market.kt and the dApp identity in MainViewModel.kt. Never put an API key in Android resources.
+
+## Reproducing the checks
+
+[Android CI](.github/workflows/android.yml) builds a debug APK, runs the unit tests, installs a checksum-pinned Fake Wallet on a disposable Android 35 emulator, drives the message flow, and checks for the signature and mismatch screens. A successful run publishes the test APK, SHA-256 checksum and screenshots. The emulator recording is kept as a short-lived build artifact. This is a developer preview, not a production store release.

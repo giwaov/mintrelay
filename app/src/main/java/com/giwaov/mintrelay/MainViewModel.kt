@@ -1,4 +1,4 @@
-package com.kotlin_compose_minimal
+package com.giwaov.mintrelay
 
 import android.app.Application
 import androidx.activity.ComponentActivity
@@ -31,11 +31,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val dialogs = SeekerConnectDialogState()
 
-    // Replace with your app's own domain and host a Digital Asset Links file there so
+    // Store release work: add Digital Asset Links for the final signing certificate so
     // wallets can verify your app identity: https://docs.solanamobile.com/android-native/using_mobile_wallet_adapter
     private val seekerConnect = SeekerConnect(
         SeekerConnectConfig(
-            identity = DappIdentity("Kotlin Compose Minimal", "https://yourdapp.com", "favicon.ico"),
+            identity = DappIdentity("MintRelay", "https://mintrelay-giwaov.onrender.com", "icon.png"),
             chain = "solana:devnet",
         ),
         MwaSeekerLink(application),
@@ -76,6 +76,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(message = message) }
         } catch (e: SeekerConnectException) {
             _uiState.update { it.copy(message = "Failed: ${e.code}") }
+        } catch (e: Exception) {
+            _uiState.update { it.copy(message = "Wallet request interrupted. Please retry.") }
         } finally {
             _uiState.update { it.copy(isLoading = false) }
         }

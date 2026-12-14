@@ -3,6 +3,7 @@ mkdir -p evidence
 export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 curl -fsSL --retry 3 https://github.com/solana-mobile/mobile-wallet-adapter/releases/download/v2.2.1/fakewallet-v1-debug.apk -o wallet.apk
 echo 'd9f8a93536cf5828374807a87aedb4d70b982d6cf1083f1acba889c9bda00bf8  wallet.apk' | sha256sum -c -
+sudo apt-get update -qq && sudo apt-get install -y -qq acl
 sudo setfacl -m u:"$USER":rw /dev/kvm
 img="system-images;android-35;google_apis;x86_64"
 sdkmanager "emulator" "$img" >/dev/null
@@ -15,5 +16,5 @@ adb shell input keyevent 82
 adb shell settings put system show_touches 1
 adb install wallet.apk
 adb install MintRelay.apk
-adb shell am start -W -n "$(apkanalyzer manifest application-id MintRelay.apk)/.MainActivity"
+adb shell am start -W -n "com.giwaov.mintrelay/.MainActivity"
 python -u smoke.py

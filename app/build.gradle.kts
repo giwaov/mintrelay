@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.kotlin_compose_minimal"
+    namespace = "com.giwaov.mintrelay"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.kotlin_compose_minimal"
+        applicationId = "com.giwaov.mintrelay"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
@@ -37,6 +37,9 @@ android {
 }
 
 dependencies {
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.80")
+    implementation("androidx.compose.foundation:foundation")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

@@ -15,3 +15,4 @@
 .externalNativeBuild
 .cxx
 local.properties
+\n.env\n*.jks\n*.keystore\n*.apk\nevidence/\n.kotlin/\nnode_modules/\n

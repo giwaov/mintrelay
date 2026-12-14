@@ -21,17 +21,42 @@ def step(pattern,name='',click=True,n=5):
         time.sleep(1)
     snap('failure')
     raise ValueError(pattern)
-allow='authorize.*|allow.*|approve.*|accept.*|connect|confirm|sign|sign messages?|ok|continue'
-time.sleep(2)
-step('.*connect.*','start')
-for i in range(10):
-    rows=state()
-    if any(t and t.startswith("Signature:") for t,b in rows):
-        snap('signature')
-        break
-    for t,b in rows:
-        if t and re.fullmatch(allow+'|fake wallet.*|just once',t,re.I):
-            tap(b)
+# This script runs only on a fresh CI emulator with Solana Mobile's test wallet.
+def swipe():
+    adb('shell','input','swipe',540,1740,540,580,410)
+    time.sleep(.8)
+def wallet_flow():
+    step('Seeker.*SKR','01-home')
+    time.sleep(2)
+    snap('02-market')
+    for i in range(18):
+        rows=state()
+        if any(t and t.lower()=='signature verified  /  ed25519' for t,b in rows) or any(t=='Ready to share' for t,b in rows):
+            snap('03-proof')
             break
-    else:time.sleep(2)
-else:raise ValueError('No wallet signature')
+        for t,b in rows:
+            if t and re.fullmatch(r'Connect wallet|Connect|Sign mint card|Authorize|Sign|Sign message\\(s\\)|Fake Wallet|Just once|Allow|Approve|Continue',t,re.I):
+                if b[3]>2210:
+                    swipe()
+                    break
+                if t=='Authorize':snap('wallet-'+str(i))
+                tap(b)
+                break
+        else:swipe()
+    else:raise ValueError('Signature not verified')
+    for i in range(5):
+        if any(t=='Compare addresses' for t,b in state()):break
+        swipe()
+    step('Compare addresses')
+    step('Try a one-letter change')
+    step('Different mint','04-mismatch',False)
+
+if __name__=='__main__':
+    time.sleep(2)
+    record=sp.Popen(['adb','shell','screenrecord','--bit-rate','5000000','--time-limit','150','/sdcard/demo.mp4'])
+    try:wallet_flow()
+    finally:
+        snap('last')
+        sp.run(['adb','shell','pkill','-2','screenrecord'],check=False)
+        record.wait(timeout=20)
+        sp.run(['adb','pull','/sdcard/demo.mp4','evidence/demo.mp4'],check=False)
