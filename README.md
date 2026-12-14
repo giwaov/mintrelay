@@ -6,15 +6,15 @@ MintRelay turns a Solana mint and its market snapshot into a wallet-signed card.
 
 **[Download MintRelay.apk](https://github.com/giwaov/mintrelay/releases/download/v1.0.0-preview.2/MintRelay.apk)** · [Release notes and checksum](https://github.com/giwaov/mintrelay/releases/tag/v1.0.0-preview.2) · [Market service](https://mintrelay-giwaov.onrender.com/health)
 
-Android 8 or later · 15 MB · Debug preview for isolated testing. The local Gradle build, five protocol tests, four proxy tests and APK v2 signature verification passed. Device installation, QR camera and wallet handoff are still pending end-to-end verification.
+Android 8 or later · 15 MB · Debug preview for isolated testing. The local Gradle build, five protocol tests, four proxy tests and APK v2 signature verification passed. **[Wallet test passed on Android 15](https://github.com/giwaov/mintrelay/actions/runs/49290745082)**. The emulator installed the published APK, connected to Solana Mobile’s Fake Wallet, signed an SKR card and displayed the verified signature. Changing character 16 produced a mismatch. Physical camera and Seeker hardware testing remain open.
 
 **Getting started** · Download the APK from the release above on a test device. Check the SHA-256 against the release notes. For message signing, use Solana Mobile's [Fake Wallet test APK](https://github.com/solana-mobile/mobile-wallet-adapter/releases/download/v2.2.1/fakewallet-v1-debug.apk) on an isolated emulator or a test device with no real wallets. Use no real credentials or funds.
 
 ## On Android
 
-<img src="docs/home.png" width="24%" alt="Choose a Solana mint"> <img src="docs/market.png" width="24%" alt="Review a dated SKR snapshot"> <img src="docs/mismatch.png" width="24%" alt="Find the change at character 16"> <img src="docs/verified.png" width="24%" alt="Verify a signed test fixture">
+<img src="docs/01-home.png" width="24%" alt="Choose a Solana mint"> <img src="docs/02-market.png" width="24%" alt="Review the SKR market quote"> <img src="docs/04-mismatch.png" width="24%" alt="Find the change at character 16"> <img src="docs/03-proof.png" width="24%" alt="Verify the Fake Wallet signature">
 
-Native Compose screens captured in [Android UI tests](docs/testing.md) using Robolectric. The comparison intentionally changes character 16. The final screen verifies a signed test fixture. External wallet testing remains separate.
+These four screens are from the published Preview 2 APK running on an Android 15 emulator with Solana Mobile’s Fake Wallet. The comparison deliberately changes character 16. The QR code on the last screen carries the original signed mint. [Reproduce the checks](docs/testing.md).
 
 ## Scan a signed example
 
@@ -56,7 +56,7 @@ Use JDK 21 and Android SDK 37 with build tools 37.0.0. Set ANDROID_HOME to the S
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Windows uses `gradlew.bat`. For testing use an isolated emulator and the official [Fake Wallet v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1). Never import a real recovery phrase. The proxy serves the certificate fingerprint for Preview 2. Local builds have a different certificate. A wallet may warn that the app identity is unverified.
+Windows uses `gradlew.bat`. For testing use an isolated emulator and the official [Fake Wallet v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1). Never import a real recovery phrase. The proxy serves the certificate fingerprint for Preview 2. Your own builds use a different certificate, so a wallet may warn that the app identity is unverified.
 
 ## Proxy setup
 
@@ -64,4 +64,4 @@ Node 22 or later. Run `npm test` then `npm start`. No npm dependencies. [Environ
 
 ## Reproducing the checks
 
-[Android CI](.github/workflows/android.yml) builds a debug APK, runs the unit tests, installs a checksum-pinned Fake Wallet on a disposable Android 35 emulator, drives the message flow, and checks for the signature and mismatch screens. A successful run publishes the test APK, SHA-256 checksum and screenshots. The emulator recording is kept as a short-lived build artifact. This is a developer preview, not a production store release.
+[Android CI](.github/workflows/android.yml) builds a debug APK, runs the unit tests, installs a checksum-pinned Fake Wallet on a disposable Android 35 emulator, drives the message flow, and checks for the signature and mismatch screens. For the published preview, CI checks the release SHA-256 and runs that exact download. If the Android sources or Gradle inputs change, CI builds a new test APK and runs the Android unit tests first. The three-day artifact includes screenshots and an encrypted test recording. To capture a recording in a fork, replace recording.pub with your own RSA-3072 public key. Keep its private key off GitHub. This is a developer preview, not a production store release.
