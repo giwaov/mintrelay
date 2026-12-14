@@ -23,6 +23,8 @@ kill -0 "$pid"
 timeout 100 adb wait-for-device
 for i in {1..120}; do if [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]]; then break; fi; sleep 2; done
 adb shell input keyevent 82
+# Allow the fresh Pixel image to complete its first-run setup before recording.
+sleep 15
 adb shell settings put global heads_up_notifications_enabled 0
 curl -fsS --max-time 50 https://mintrelay-giwaov.onrender.com/health >/dev/null &
 adb shell settings put system show_touches 1

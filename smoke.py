@@ -1,10 +1,10 @@
 import re,subprocess as sp,time,xml.etree.ElementTree as ET
-def adb(*args):return sp.check_output(['adb',*map(str,args)],timeout=20)
+def adb(*args):return sp.check_output(['adb',*map(str,args)],timeout=30)
 def snap(name):open('evidence/'+name+'.png','wb').write(adb('exec-out','screencap','-p'))
 def state():
     adb('shell','rm','-f','/sdcard/v.xml')
     dump=adb('shell','uiautomator','dump','/sdcard/v.xml')
-    if b'dumped' not in dump.lower():return []
+    if b'error' in dump.lower():return []
     root=ET.fromstring(adb('exec-out','cat','/sdcard/v.xml'))
     rows=[(n.get('text') or n.get('content-desc'),list(map(int,re.findall(r'\d+',n.get('bounds'))))) for n in root.iter('node')]
     print([t[:120] for t,b in rows if t][:28])
@@ -58,12 +58,20 @@ def wallet_flow():
     time.sleep(3)
 
 if __name__=='__main__':
-    time.sleep(2)
-    record=sp.Popen(['adb','shell','screenrecord','--bit-rate','8500000','--time-limit','150','/sdcard/demo.mp4'])
+    # Only dismiss the first-boot launcher dialog on this disposable emulator.
+    for _ in range(8):
+        rows=state()
+        if any(t and "Pixel Launcher isn't responding" in t for t,b in rows):
+            for t,b in rows:
+                if t=="Wait":tap(b)
+            time.sleep(3)
+        elif any(t and re.fullmatch("Seeker.*SKR",t) for t,b in rows):break
+        else:time.sleep(1)
+    record=sp.Popen(['adb','shell','screenrecord','--bit-rate','8500000','--time-limit','175','/sdcard/demo.mp4'])
     time.sleep(1.5)
     try:wallet_flow()
     finally:
         snap('last')
         sp.run(['adb','shell','pkill','-2','screenrecord'],check=False)
-        record.wait(timeout=20)
+        record.wait(timeout=30)
         sp.run(['adb','pull','/sdcard/demo.mp4','demo.mp4'],check=False)
