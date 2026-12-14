@@ -10,6 +10,14 @@ Android 8 or later · 15 MB · Debug preview for isolated testing. The local Gra
 
 **Getting started** · Download the APK from the release above on a test device. Check the SHA-256 against the release notes. For message signing, use Solana Mobile's [Fake Wallet test APK](https://github.com/solana-mobile/mobile-wallet-adapter/releases/download/v2.2.1/fakewallet-v1-debug.apk) on an isolated emulator or a test device with no real wallets. Use no real credentials or funds.
 
+## Scan a signed example
+
+Open MintRelay on Android and scan this QR from another screen. On one device, copy [the card text](docs/example.txt) and paste it into MintRelay. Look for **Signature verified**. Change the last digit of the pool reserve from 9 to 8 and paste it again. The app should reject the edit.
+
+<img src="docs/scan.png" width="280" alt="Signed Seeker token example for MintRelay">
+
+This is a receiver test fixture signed with a disposable Ed25519 key in Node. It uses a dated SKR snapshot from [CoinGecko’s GeckoTerminal](https://www.geckoterminal.com/solana/tokens/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3). No wallet approval is involved in the fixture. A successful check confirms message integrity. It cannot tell you whether to trust the sender.
+
 ## Try the one-character test
 
 1. Open **Seeker · SKR**. Read the full mainnet mint and the quote timestamp. The green seal is a visual cue derived from the address. Always compare the full address.

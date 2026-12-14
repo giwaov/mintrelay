@@ -1,0 +1,9 @@
+MintRelay v1 / Solana mainnet
+Mint SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3
+From 5nmC7pBkfB1GtntP738t1cbnVtLu5ck21GAPYGaZmkW2
+USD 0.008437479404
+Quote UTC sec 1797240644
+Pool USD 494859
+Signed UTC sec 1797250343
+Reference only
+Proof GLnzDU2SXfrw8PTHRRKtEn4b3wiJPxjhyEeEjzYWRr63hwwcSmHgNchGBydULKPN3B3VrKTHDikzoMfbhWAz2rm
