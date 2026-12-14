@@ -35,8 +35,8 @@ def wallet_flow():
             snap('03-proof')
             break
         for t,b in rows:
-            if t and re.fullmatch(r'Connect wallet|Connect|Sign mint card|Authorize|Sign|Sign message\(s\)|Fake Wallet|Just once|Allow|Approve|Continue',t,re.I):
-                if b[3]>2210:
+            if t and re.fullmatch(r'Connect wallet|Connect|Sign mint card|Authorize|Sign|Sign message|Sign messages|Sign message\(s\)|Fake Wallet|Just once|Allow|Approve|Continue',t,re.I):
+                if b[3]>2260 and t in ("Connect wallet","Sign mint card"):
                     swipe()
                     break
                 if t=='Authorize':snap('wallet-'+str(i))
@@ -50,13 +50,14 @@ def wallet_flow():
     step('Compare addresses')
     step('Try a one-letter change')
     step('Different mint','04-mismatch',False)
+    time.sleep(3)
 
 if __name__=='__main__':
     time.sleep(2)
-    record=sp.Popen(['adb','shell','screenrecord','--bit-rate','5000000','--time-limit','150','/sdcard/demo.mp4'])
+    record=sp.Popen(['adb','shell','screenrecord','--bit-rate','8500000','--time-limit','150','/sdcard/demo.mp4'])
     try:wallet_flow()
     finally:
         snap('last')
         sp.run(['adb','shell','pkill','-2','screenrecord'],check=False)
         record.wait(timeout=20)
-        sp.run(['adb','pull','/sdcard/demo.mp4','evidence/demo.mp4'],check=False)
+        sp.run(['adb','pull','/sdcard/demo.mp4','demo.mp4'],check=False)
