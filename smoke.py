@@ -5,7 +5,11 @@ def state():
     adb('shell','rm','-f','/sdcard/v.xml')
     dump=adb('shell','uiautomator','dump','/sdcard/v.xml')
     if b'error' in dump.lower():return []
-    root=ET.fromstring(adb('exec-out','cat','/sdcard/v.xml'))
+    raw=adb('exec-out','cat','/sdcard/v.xml')
+    # The accessibility tree can be absent for a moment between apps.
+    if b'<hierarchy' not in raw: return []
+    try:root=ET.fromstring(raw)
+    except ET.ParseError:return []
     rows=[(n.get('text') or n.get('content-desc'),list(map(int,re.findall(r'\d+',n.get('bounds'))))) for n in root.iter('node')]
     print([t[:120] for t,b in rows if t][:28])
     return rows
@@ -31,9 +35,11 @@ def wallet_flow():
     step('Seeker.*SKR','01-home')
     time.sleep(2)
     snap('02-market')
-    for i in range(18):
+    for i in range(24):
         rows=state()
-        if not rows:continue
+        if not rows:
+            time.sleep(.6)
+            continue
         if any(t and ('could not be verified' in t or 'interrupted' in t or t.startswith('Failed:')) for t,b in rows):raise ValueError('Wallet response failed')
         # On Fake Wallet the text SIGN MESSAGE(S) is a title, not a button.
         rows.sort(key=lambda row: (row[0] or '').upper()!='AUTHORIZE')
