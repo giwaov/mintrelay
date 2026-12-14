@@ -2,7 +2,9 @@ import re,subprocess as sp,time,xml.etree.ElementTree as ET
 def adb(*args):return sp.check_output(['adb',*map(str,args)],timeout=20)
 def snap(name):open('evidence/'+name+'.png','wb').write(adb('exec-out','screencap','-p'))
 def state():
-    adb('shell','uiautomator','dump','/sdcard/v.xml')
+    adb('shell','rm','-f','/sdcard/v.xml')
+    dump=adb('shell','uiautomator','dump','/sdcard/v.xml')
+    if b'dumped' not in dump.lower():return []
     root=ET.fromstring(adb('exec-out','cat','/sdcard/v.xml'))
     rows=[(n.get('text') or n.get('content-desc'),list(map(int,re.findall(r'\d+',n.get('bounds'))))) for n in root.iter('node')]
     print([t[:120] for t,b in rows if t][:28])
@@ -10,7 +12,7 @@ def state():
 def tap(b):
     x,y,X,Y=b
     adb('shell','input','tap',(x+X)//2,(y+Y)//2)
-    time.sleep(1)
+    time.sleep(2)
 def step(pattern,name='',click=True,n=5):
     for _ in range(n):
         for t,b in state():
@@ -31,30 +33,34 @@ def wallet_flow():
     snap('02-market')
     for i in range(18):
         rows=state()
+        if not rows:continue
+        # On Fake Wallet the text SIGN MESSAGE(S) is a title, not a button.
+        rows.sort(key=lambda row: (row[0] or '').upper()!='AUTHORIZE')
         if any(t and t.lower()=='signature verified  /  ed25519' for t,b in rows) or any(t=='Ready to share' for t,b in rows):
             snap('03-proof')
             break
         for t,b in rows:
-            if t and re.fullmatch(r'Connect wallet|Connect|Sign mint card|Authorize|Sign|Sign message|Sign messages|Sign message\(s\)|Fake Wallet|Just once|Allow|Approve|Continue',t,re.I):
+            if t and re.fullmatch(r'Connect wallet|Sign mint card|Authorize|Fake Wallet|Just once',t,re.I):
                 if b[3]>2260 and t in ("Connect wallet","Sign mint card"):
                     swipe()
                     break
-                if t=='Authorize':snap('wallet-'+str(i))
+                if t.upper()=='AUTHORIZE':snap('wallet-'+str(i))
                 tap(b)
                 break
         else:swipe()
     else:raise ValueError('Signature not verified')
     for i in range(5):
-        if any(t=='Compare addresses' for t,b in state()):break
+        if any(t=='Compare addresses' and b[3]<2270 for t,b in state()):break
         swipe()
     step('Compare addresses')
-    step('Try a one-letter change')
+    step('Try a one-letter change','compare')
     step('Different mint','04-mismatch',False)
     time.sleep(3)
 
 if __name__=='__main__':
     time.sleep(2)
     record=sp.Popen(['adb','shell','screenrecord','--bit-rate','8500000','--time-limit','150','/sdcard/demo.mp4'])
+    time.sleep(1.5)
     try:wallet_flow()
     finally:
         snap('last')
