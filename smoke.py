@@ -35,7 +35,7 @@ def wallet_flow():
             snap('03-proof')
             break
         for t,b in rows:
-            if t and re.fullmatch(r'Connect wallet|Connect|Sign mint card|Authorize|Sign|Sign message\\(s\\)|Fake Wallet|Just once|Allow|Approve|Continue',t,re.I):
+            if t and re.fullmatch(r'Connect wallet|Connect|Sign mint card|Authorize|Sign|Sign message\(s\)|Fake Wallet|Just once|Allow|Approve|Continue',t,re.I):
                 if b[3]>2210:
                     swipe()
                     break
