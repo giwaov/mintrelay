@@ -60,7 +60,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun signMessage(host: ComponentActivity, message: String) = host.lifecycleScope.launch {
         perform {
             val address = checkNotNull(_uiState.value.address)
-            val signature = seekerConnect.signMessages(host, listOf(address), listOf(message.encodeToByteArray())).single()
+            val bytes = message.encodeToByteArray()
+            val response = seekerConnect.signMessages(host, listOf(address), listOf(bytes)).single()
+            val signature = walletSignature(bytes, response)
             "Signature: ${Base58.encodeToString(signature)}"
         }
     }

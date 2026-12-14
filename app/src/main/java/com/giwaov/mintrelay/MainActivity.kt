@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
             loading=false
         }
         LaunchedEffect(mint,wire,checking){scroll.scrollTo(0)}
+        LaunchedEffect(err) { if (err.isNotBlank()) scroll.scrollTo(0) }
         LaunchedEffect(wallet.message,wallet.isLoading) {
             val message=wallet.message ?: return@LaunchedEffect
             if(wallet.isLoading)return@LaunchedEffect

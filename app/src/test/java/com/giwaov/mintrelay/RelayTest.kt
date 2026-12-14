@@ -9,6 +9,20 @@ class RelayTest {
         check(valid.verified())
         check(readNote(valid.wire())==valid)
     }
+    @Test fun walletEnvelope() {
+        val body = valid.body().encodeToByteArray()
+        val sig = bytes(valid.signature,64)
+        check(walletSignature(body,body+sig).contentEquals(sig))
+        check(walletSignature(body,sig).contentEquals(sig))
+    }
+    @Test fun rejectWrongPayloadAndLength() {
+        val body = valid.body().encodeToByteArray()
+        val sig = bytes(valid.signature,64)
+        val other = valid.copy(price="0.02").body().encodeToByteArray()
+        for (response in listOf(other+sig,body+sig+sig,sig.copyOf(63),body+sig.copyOf(63))) {
+            check(runCatching { walletSignature(body,response) }.isFailure)
+        }
+    }
     @Test fun tampering() {
         listOf(valid.copy(mint=BONK),valid.copy(reserve=200),valid.copy(price="1"),valid.copy(signed=1797240800),valid.copy(from=SKR)).forEach {
             check(!it.verified() && readNote(it.wire())==null)

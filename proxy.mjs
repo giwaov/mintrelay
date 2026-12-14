@@ -46,6 +46,10 @@ let reset=0,budget=0
 export function server(){
  return http.createServer(async(req,res)=>{
   const send=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
+  if(req.url==='/.well-known/assetlinks.json')return send(200,[{
+    relation:['delegate_permission/common.handle_all_urls'],
+    target:{namespace:'android_app',package_name:'com.giwaov.mintrelay',sha256_cert_fingerprints:['35:D1:AA:FB:D3:05:B3:74:F5:2C:20:42:BE:74:27:B6:EA:86:A7:0A:59:31:D3:67:48:90:F4:4A:7E:AF:31:D6']}
+  }])
   if(req.url==='/'||req.url==='/health')return send(200,{app:'MintRelay',market:'Data provided by CoinGecko',website:'https://www.coingecko.com',source:'https://github.com/giwaov/mintrelay'})
   if(req.url==='/icon.png'){res.writeHead(200,{'Content-Type':'image/png'});return res.end(readFileSync(new URL('./icon.png',import.meta.url)))}
   const mint=/^\/v1\/([a-zA-Z0-9]+)$/.exec(req.url)?.[1]

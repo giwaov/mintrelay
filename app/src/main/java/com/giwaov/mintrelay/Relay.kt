@@ -66,3 +66,13 @@ fun extract(input:String):String? {
     val pattern = Regex("""https://(?:solscan\.io/token/|(?:www\.)?geckoterminal\.com/solana/tokens/|(?:www\.)?coingecko\.com/en/coins/solana/contract/|explorer\.solana\.com/address/)([A-Za-z0-9]{32,44})/?""")
     return pattern.matchEntire(raw)?.groupValues?.get(1)?.takeIf(::address)
 }
+
+// MWA signMessages returns message || signature for a single signer.
+// A detached response is also valid. Always check the Ed25519 signature
+// against the original bytes and selected wallet before displaying a card.
+fun walletSignature(message: ByteArray, response: ByteArray): ByteArray {
+    if (response.size == 64) return response.copyOf()
+    require(response.size == message.size + 64)
+    require(response.copyOfRange(0, message.size).contentEquals(message))
+    return response.copyOfRange(message.size, response.size)
+}
