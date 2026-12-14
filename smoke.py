@@ -61,9 +61,9 @@ if __name__=='__main__':
     # Only dismiss the first-boot launcher dialog on this disposable emulator.
     for _ in range(8):
         rows=state()
-        if any(t and "Pixel Launcher isn't responding" in t for t,b in rows):
+        if any(t and "launcher" in t.lower() and "responding" in t.lower() for t,b in rows):
             for t,b in rows:
-                if t=="Wait":tap(b)
+                if t=="Close app":tap(b)
             time.sleep(3)
         elif any(t and re.fullmatch("Seeker.*SKR",t) for t,b in rows):break
         else:time.sleep(1)
